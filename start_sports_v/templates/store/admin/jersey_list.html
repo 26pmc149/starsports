@@ -1,0 +1,180 @@
+{% extends 'store/admin/base_admin.html' %}
+{% block title %}Catalogue Management | Star Sports Admin{% endblock %}
+{% block staff_title %}Jerseys Catalogue{% endblock %}
+
+{% block staff_content %}
+<div class="staff-card-panel">
+    <div class="staff-filter-toolbar">
+        <form class="staff-filter-form" method="get" action="{% url 'staff_jerseys' %}">
+            <select name="category" onchange="this.form.submit()" class="staff-filter-select">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:'s' %}selected{% endif %}>
+                        {{ cat.name }}
+                    </option>
+                {% endfor %}
+            </select>
+            <input type="search" name="q" value="{{ search_q }}" placeholder="Search by name or team..." class="staff-search-input">
+            <button type="submit" class="btn btn-secondary">Filter</button>
+            {% if selected_category or search_q %}
+                <a href="{% url 'staff_jerseys' %}" class="btn-clear-search">Reset</a>
+            {% endif %}
+        </form>
+
+        <a href="{% url 'staff_jersey_add' %}" class="btn btn-primary">+ Add New Jersey</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="staff-table">
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Team & Kit</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Size Inventory</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for jersey in jerseys %}
+                    <tr>
+                        <td>
+                            <div class="table-thumb" style="background-image: url('{{ jersey.display_image }}');"></div>
+                        </td>
+                        <td>
+                            <strong>{{ jersey.team }}</strong><br>
+                            <span class="text-secondary">{{ jersey.name }}</span>
+                        </td>
+                        <td>
+                            <span class="badge-sport">{{ jersey.category_name }}</span>
+                        </td>
+                        <td>
+                            <strong>₹{{ jersey.price|floatformat:2 }}</strong>
+                        </td>
+                        <td>
+                            <div class="table-sizes-summary">
+                                {% for ps in jersey.sizes.all %}
+                                    <span class="size-stock-bubble {% if ps.stock <= 5 %}bubble-low{% endif %}">
+                                        {{ ps.size }}: {{ ps.stock }}
+                                    </span>
+                                {% empty %}
+                                    <span class="text-muted">No sizes defined</span>
+                                {% endfor %}
+                            </div>
+                        </td>
+                        <td>
+                            {% if jersey.is_active %}
+                                <span class="status-pill status-delivered">Active</span>
+                            {% else %}
+                                <span class="status-pill status-cancelled">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="table-actions-row">
+                                <a href="{% url 'staff_jersey_edit' jersey.pk %}" class="btn-table-action">Edit</a>
+                                <form method="post" action="{% url 'staff_jersey_toggle' jersey.pk %}" style="display:inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-table-action-subtle">
+                                        {% if jersey.is_active %}Deactivate{% else %}Activate{% endif %}
+                                    </button>
+                                </form>
+                                <form id="delete-form-{{ jersey.pk }}" method="post" action="{% url 'staff_jersey_delete' jersey.pk %}" style="display:inline;">
+                                    {% csrf_token %}
+                                    <button type="button" class="btn-table-action-danger" onclick="openDeleteModal('delete-form-{{ jersey.pk }}', '{{ jersey.team|escapejs }} - {{ jersey.name|escapejs }}')">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">No jerseys match your filters.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Custom Star Sports Delete Confirmation Modal -->
+<div id="deleteModal" class="custom-modal-backdrop" style="display: none;" onclick="handleModalBackdropClick(event)">
+    <div class="custom-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-icon-badge">
+            <span class="modal-trash-icon">🗑️</span>
+        </div>
+        <div class="modal-body-content">
+            <span class="modal-eyebrow">CONFIRM PERMANENT REMOVAL</span>
+            <h3 id="modalTitle" class="modal-title">Delete Kit from Catalogue?</h3>
+            <p class="modal-desc">
+                Are you sure you want to permanently delete <strong id="deleteTargetName" class="text-danger-highlight">this jersey</strong>?
+            </p>
+            <p class="modal-warning-note">
+                ⚠️ All inventory records, sizes (S, M, L, XL, XXL), and catalogue references for this kit will be permanently erased.
+            </p>
+        </div>
+        <div class="modal-actions-row">
+            <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">
+                Keep Kit (Cancel)
+            </button>
+            <button type="button" id="confirmDeleteSubmitBtn" class="btn btn-danger-action" onclick="executeDelete()">
+                <span>Confirm & Delete</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentDeleteFormId = null;
+
+function openDeleteModal(formId, itemName) {
+    currentDeleteFormId = formId;
+    const nameEl = document.getElementById('deleteTargetName');
+    if (nameEl) {
+        nameEl.textContent = itemName;
+    }
+    const modal = document.getElementById('deleteModal');
+    if (modal) {
+        modal.style.display = 'flex';
+        // Small delay to allow display:flex then animate in
+        setTimeout(() => modal.classList.add('modal-visible'), 10);
+    }
+}
+
+function closeDeleteModal() {
+    const modal = document.getElementById('deleteModal');
+    if (modal) {
+        modal.classList.remove('modal-visible');
+        setTimeout(() => {
+            modal.style.display = 'none';
+            currentDeleteFormId = null;
+        }, 200);
+    }
+}
+
+function handleModalBackdropClick(event) {
+    if (event.target.id === 'deleteModal') {
+        closeDeleteModal();
+    }
+}
+
+function executeDelete() {
+    if (currentDeleteFormId) {
+        const form = document.getElementById(currentDeleteFormId);
+        if (form) {
+            closeDeleteModal();
+            form.submit();
+        }
+    }
+}
+
+// Support Escape key to close modal
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        closeDeleteModal();
+    }
+});
+</script>
+{% endblock %}

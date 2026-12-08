@@ -1,0 +1,672 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Invoice {{ order.order_number }} | Star Sports</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ======================================================
+           INVOICE — STAR SPORTS — PRINTABLE DESIGN
+           ====================================================== */
+        :root {
+            --ink-base:   #0f1512;
+            --ink-dark:   #1c2820;
+            --ink-mid:    #2d3e36;
+            --lime:       #8cba2a;
+            --lime-light: #b5d64c;
+            --text-main:  #1a2219;
+            --text-mid:   #3d5044;
+            --text-muted: #6b7f74;
+            --border:     #d4ddd8;
+            --border-dark:#b0bfb9;
+            --bg-accent:  #f2f7f4;
+            --white:      #ffffff;
+            --radius:     8px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: #e8eee9;
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            font-size: 14px;
+            color: var(--text-main);
+            line-height: 1.55;
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
+        }
+
+        /* Page wrapper */
+        .invoice-shell {
+            max-width: 820px;
+            margin: 28px auto;
+            background: var(--white);
+            border-radius: 14px;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.14);
+            overflow: hidden;
+        }
+
+        /* Top toolbar */
+        .invoice-toolbar {
+            background: var(--ink-base);
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .toolbar-back {
+            color: #94a3b8;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .toolbar-back:hover { color: #fff; }
+        .toolbar-actions { display: flex; gap: 10px; }
+        .btn-inv {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 18px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 700;
+            font-family: 'Space Grotesk', sans-serif;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .btn-inv-print {
+            background: var(--lime);
+            color: var(--ink-base);
+        }
+        .btn-inv-print:hover { background: var(--lime-light); transform: translateY(-1px); }
+        .btn-inv-back {
+            background: rgba(255,255,255,0.08);
+            color: #e2e8f0;
+        }
+        .btn-inv-back:hover { background: rgba(255,255,255,0.15); }
+
+        /* Document body */
+        .invoice-doc {
+            padding: 44px 52px 52px;
+        }
+
+        /* Header band */
+        .inv-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            padding-bottom: 28px;
+            border-bottom: 3px solid var(--ink-base);
+            margin-bottom: 32px;
+            gap: 24px;
+        }
+
+        .inv-brand { display: flex; flex-direction: column; gap: 6px; }
+        .inv-brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .inv-star {
+            width: 42px;
+            height: 42px;
+            background: var(--ink-base);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: #d7ef52;
+        }
+        .inv-brand-name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--ink-base);
+            letter-spacing: -0.02em;
+        }
+        .inv-brand-name span { color: var(--lime); }
+        .inv-brand-tagline {
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding-left: 50px;
+        }
+
+        .inv-meta-block { text-align: right; }
+        .inv-title-label {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--ink-base);
+            letter-spacing: -0.03em;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+        .inv-meta-table { border-collapse: collapse; margin-left: auto; }
+        .inv-meta-table td {
+            padding: 2px 0 2px 20px;
+            font-size: 13px;
+            vertical-align: top;
+        }
+        .inv-meta-table .meta-key {
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            font-weight: 600;
+            padding-left: 0;
+            padding-right: 14px;
+            text-align: right;
+        }
+        .inv-meta-table .meta-val {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        /* Address grid */
+        .inv-parties {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        .inv-party-card {
+            background: var(--bg-accent);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            border: 1px solid var(--border);
+        }
+        .inv-party-label {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #d7ef52;
+            background: var(--ink-base);
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .inv-party-name {
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--text-main);
+            margin-bottom: 3px;
+        }
+        .inv-party-detail {
+            font-size: 13px;
+            color: var(--text-mid);
+            line-height: 1.6;
+        }
+
+        /* Status ribbon */
+        .inv-status-ribbon {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 18px;
+            background: var(--bg-accent);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+        .inv-order-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            border-radius: 9999px;
+        }
+        .status-pending   { background: rgba(245,158,11,0.15); color: #d97706; }
+        .status-processing{ background: rgba(56,189,248,0.15); color: #0284c7; }
+        .status-shipped   { background: rgba(139,92,246,0.15); color: #7c3aed; }
+        .status-delivered { background: rgba(34,197,94,0.15);  color: #16a34a; }
+        .status-cancelled { background: rgba(239,68,68,0.15);  color: #dc2626; }
+        .inv-pay-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            border-radius: 9999px;
+        }
+        .pay-completed { background: rgba(34,197,94,0.15); color: #16a34a; }
+        .pay-pending   { background: rgba(245,158,11,0.15); color: #d97706; }
+        .pay-failed    { background: rgba(239,68,68,0.15); color: #dc2626; }
+        .pay-refunded  { background: rgba(148,163,184,0.15); color: #475569; }
+        .inv-ribbon-sep { width: 1px; height: 20px; background: var(--border-dark); }
+        .inv-ribbon-text { font-size: 12px; color: var(--text-muted); }
+        .inv-ribbon-text strong { color: var(--text-main); }
+
+        /* Line items table */
+        .inv-items-section { margin-bottom: 0; }
+        .inv-items-heading {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .inv-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .inv-table thead tr {
+            background: var(--ink-base);
+            color: #d7ef52;
+        }
+        .inv-table thead th {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 10px 14px;
+            text-align: left;
+        }
+        .inv-table thead th.right { text-align: right; }
+        .inv-table tbody tr { border-bottom: 1px solid var(--border); }
+        .inv-table tbody tr:last-child { border-bottom: none; }
+        .inv-table tbody tr:nth-child(even) td { background: var(--bg-accent); }
+        .inv-table tbody td { padding: 13px 14px; vertical-align: middle; }
+        .inv-table tbody td.right { text-align: right; }
+
+        .item-jersey-name {
+            font-weight: 600;
+            color: var(--text-main);
+            display: block;
+        }
+        .item-jersey-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+        .item-size-badge {
+            display: inline-block;
+            background: var(--border);
+            color: var(--text-mid);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 1px 7px;
+            border-radius: 4px;
+            letter-spacing: 0.04em;
+        }
+        .item-category-badge {
+            display: inline-block;
+            background: rgba(140,186,42,0.12);
+            color: var(--lime);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 1px 7px;
+            border-radius: 4px;
+            letter-spacing: 0.04em;
+        }
+        .item-amount { font-weight: 700; }
+
+        /* Totals block */
+        .inv-totals-wrap {
+            display: flex;
+            justify-content: flex-end;
+            border-top: 3px solid var(--ink-base);
+        }
+        .inv-totals-table {
+            min-width: 280px;
+            border-collapse: collapse;
+            margin-top: 18px;
+        }
+        .inv-totals-table td {
+            padding: 6px 4px;
+            font-size: 13px;
+            vertical-align: top;
+        }
+        .inv-totals-table .tot-key {
+            color: var(--text-muted);
+            padding-right: 32px;
+        }
+        .inv-totals-table .tot-val {
+            text-align: right;
+            font-weight: 600;
+            color: var(--text-main);
+            min-width: 80px;
+        }
+        .totals-divider td {
+            border-top: 1px solid var(--border);
+            padding-top: 10px;
+        }
+        .grand-row td {
+            font-size: 16px !important;
+            font-weight: 800 !important;
+        }
+        .grand-key { color: var(--ink-base) !important; }
+        .grand-val { color: var(--lime) !important; text-align: right; }
+
+        /* Payment details strip */
+        .inv-payment-strip {
+            margin-top: 32px;
+            padding: 18px 20px;
+            background: var(--bg-accent);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 20px;
+        }
+        .pay-detail-label {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        .pay-detail-value {
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-main);
+        }
+        .txn-mono {
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            background: var(--border);
+            padding: 3px 8px;
+            border-radius: 4px;
+            color: var(--ink-base);
+            word-break: break-all;
+        }
+
+        /* Invoice footer */
+        .inv-footer {
+            margin-top: 36px;
+            padding-top: 22px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 24px;
+        }
+        .inv-footer-note {
+            font-size: 11px;
+            color: var(--text-muted);
+            max-width: 380px;
+            line-height: 1.7;
+        }
+        .inv-footer-note strong { color: var(--text-mid); }
+        .inv-qr-placeholder {
+            width: 72px;
+            height: 72px;
+            background: var(--ink-base);
+            border-radius: var(--radius);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: #d7ef52;
+            flex-shrink: 0;
+        }
+        .inv-qr-placeholder .qr-star { font-size: 28px; }
+        .inv-qr-placeholder .qr-label {
+            font-size: 7px;
+            opacity: 0.6;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        .inv-watermark-strip {
+            margin: 28px -52px -52px;
+            padding: 12px 28px;
+            background: var(--ink-base);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .wm-brand {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(215,239,82,0.7);
+        }
+        .wm-legal {
+            font-size: 10px;
+            color: rgba(255,255,255,0.3);
+        }
+
+        /* Print */
+        @media print {
+            body { background: white; }
+            .invoice-toolbar { display: none !important; }
+            .invoice-shell { box-shadow: none; border-radius: 0; margin: 0; max-width: 100%; }
+            @page { size: A4; margin: 15mm 12mm; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Toolbar -->
+<div class="invoice-toolbar">
+    <a href="{% url 'order_detail' order.pk %}" class="toolbar-back">← Back to Order Details</a>
+    <div class="toolbar-actions">
+        <a href="{% url 'order_list' %}" class="btn-inv btn-inv-back">📋 My Orders</a>
+        <button class="btn-inv btn-inv-print" onclick="window.print()">🖨️ Print / Save PDF</button>
+    </div>
+</div>
+
+<!-- Invoice Shell -->
+<div class="invoice-shell">
+<div class="invoice-doc">
+
+    <!-- HEADER -->
+    <div class="inv-header">
+        <div class="inv-brand">
+            <div class="inv-brand-logo">
+                <div class="inv-star">★</div>
+                <span class="inv-brand-name">STAR<span>SPORTS</span></span>
+            </div>
+            <p class="inv-brand-tagline">Official Matchday Jersey Store</p>
+        </div>
+        <div class="inv-meta-block">
+            <div class="inv-title-label">INVOICE</div>
+            <table class="inv-meta-table">
+                <tbody>
+                    <tr>
+                        <td class="meta-key">Invoice No.</td>
+                        <td class="meta-val">{{ order.order_number }}</td>
+                    </tr>
+                    <tr>
+                        <td class="meta-key">Order Date</td>
+                        <td class="meta-val">{{ order.created_at|date:"F j, Y" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="meta-key">Due Date</td>
+                        <td class="meta-val">{{ order.created_at|date:"F j, Y" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="meta-key">Order Status</td>
+                        <td class="meta-val">{{ order.status }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- PARTY ADDRESSES -->
+    <div class="inv-parties">
+        <div class="inv-party-card">
+            <div class="inv-party-label">From</div>
+            <p class="inv-party-name">Star Sports Inc.</p>
+            <p class="inv-party-detail">
+                Official Licensed Sports Merchandise<br>
+                support@starsports.in<br>
+                GST: 22AAAAA0000A1Z5
+            </p>
+        </div>
+        <div class="inv-party-card">
+            <div class="inv-party-label">Bill To</div>
+            <p class="inv-party-name">{{ order.user.get_full_name|default:order.user.username }}</p>
+            <p class="inv-party-detail">
+                {{ order.user.email }}<br>
+                {% if profile and profile.phone %}{{ profile.phone }}<br>{% endif %}
+                {% if order.shipping_address %}{{ order.shipping_address|linebreaksbr }}{% else %}—{% endif %}
+            </p>
+        </div>
+    </div>
+
+    <!-- STATUS RIBBON -->
+    <div class="inv-status-ribbon">
+        <span class="inv-order-status status-{{ order.status|lower }}">● {{ order.status }}</span>
+        {% with pmt=order.payment %}{% if pmt %}
+            <div class="inv-ribbon-sep"></div>
+            <span class="inv-pay-status pay-{{ pmt.payment_status|lower }}">● {{ pmt.payment_status }}</span>
+            <div class="inv-ribbon-sep"></div>
+            <span class="inv-ribbon-text">Method: <strong>{{ pmt.payment_method }}</strong></span>
+        {% endif %}{% endwith %}
+        <div class="inv-ribbon-sep"></div>
+        <span class="inv-ribbon-text">Items: <strong>{{ items|length }}</strong></span>
+        <div class="inv-ribbon-sep"></div>
+        <span class="inv-ribbon-text">Generated: <strong>{% now "F j, Y" %}</strong></span>
+    </div>
+
+    <!-- LINE ITEMS TABLE -->
+    <div class="inv-items-section">
+        <p class="inv-items-heading">Invoice Line Items</p>
+        <table class="inv-table">
+            <thead>
+                <tr>
+                    <th style="width:38px">#</th>
+                    <th>Item Description</th>
+                    <th class="right" style="width:90px">Unit Price</th>
+                    <th class="right" style="width:60px">Qty</th>
+                    <th class="right" style="width:100px">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in items %}
+                <tr>
+                    <td style="color:#9ca3af; font-size:12px;">{{ forloop.counter }}</td>
+                    <td>
+                        <span class="item-jersey-name">{{ row.item.jersey.name }}</span>
+                        <span class="item-jersey-meta">
+                            {{ row.item.jersey.team }}
+                            &nbsp;
+                            <span class="item-size-badge">Size {{ row.item.size }}</span>
+                            &nbsp;
+                            <span class="item-category-badge">{{ row.item.jersey.category_name }}</span>
+                        </span>
+                    </td>
+                    <td class="right">₹{{ row.rate|floatformat:2 }}</td>
+                    <td class="right">{{ row.item.quantity }}</td>
+                    <td class="right item-amount">₹{{ row.subtotal|floatformat:2 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- TOTALS -->
+    <div class="inv-totals-wrap">
+        <table class="inv-totals-table">
+            <tbody>
+                <tr>
+                    <td class="tot-key">Subtotal</td>
+                    <td class="tot-val">₹{{ subtotal|floatformat:2 }}</td>
+                </tr>
+                {% if tax_rate %}
+                <tr>
+                    <td class="tot-key">GST ({{ tax_rate }}%)</td>
+                    <td class="tot-val">₹{{ tax_amount|floatformat:2 }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td class="tot-key" style="font-size:11px;">Tax / GST</td>
+                    <td class="tot-val" style="font-size:11px; color:#9ca3af;">₹0.00 (Incl.)</td>
+                </tr>
+                {% endif %}
+                <tr>
+                    <td class="tot-key">Shipping</td>
+                    <td class="tot-val" style="color:#16a34a;">FREE</td>
+                </tr>
+                <tr class="totals-divider grand-row">
+                    <td class="tot-key grand-key">Grand Total</td>
+                    <td class="grand-val">₹{{ grand_total|floatformat:2 }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- PAYMENT DETAILS -->
+    {% with pmt=order.payment %}{% if pmt %}
+    <div class="inv-payment-strip">
+        <div>
+            <p class="pay-detail-label">Payment Method</p>
+            <p class="pay-detail-value">{{ pmt.payment_method }}</p>
+        </div>
+        <div>
+            <p class="pay-detail-label">Payment Status</p>
+            <p class="pay-detail-value">{{ pmt.payment_status }}</p>
+        </div>
+        <div>
+            <p class="pay-detail-label">Transaction ID</p>
+            <p class="pay-detail-value"><code class="txn-mono">{{ pmt.transaction_id|default:"PENDING" }}</code></p>
+        </div>
+        <div>
+            <p class="pay-detail-label">Payment Date</p>
+            <p class="pay-detail-value">{{ pmt.payment_date|date:"M j, Y" }}</p>
+        </div>
+    </div>
+    {% endif %}{% endwith %}
+
+    <!-- INVOICE FOOTER -->
+    <div class="inv-footer">
+        <div class="inv-footer-note">
+            <strong>Thank you for your order!</strong><br>
+            This is a system-generated invoice. For any queries, please contact our support team
+            with invoice number <strong>{{ order.order_number }}</strong>.
+            Goods once sold will not be taken back unless defective.
+            Disputes subject to the jurisdiction of the registered office.
+        </div>
+        <div class="inv-qr-placeholder">
+            <span class="qr-star">★</span>
+            <span class="qr-label">Star Sports</span>
+        </div>
+    </div>
+
+    <!-- Watermark strip -->
+    <div class="inv-watermark-strip">
+        <span class="wm-brand">★ Star Sports — Official Invoice</span>
+        <span class="wm-legal">© 2026 Star Sports Inc. Computer generated document. No signature required.</span>
+    </div>
+
+</div>
+</div>
+
+</body>
+</html>

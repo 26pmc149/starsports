@@ -1,0 +1,125 @@
+{% extends 'store/base.html' %}
+{% block title %}Order #{{ order.order_number|default:order.pk }} Details | Star Sports{% endblock %}
+
+{% block content %}
+<section class="section-container account-shell">
+    <a class="back-link" href="{% url 'order_list' %}">← Back to My Orders</a>
+
+    <div class="order-detail-header-card">
+        <div class="order-detail-title-col">
+            <span class="section-eyebrow">ORDER CONFIRMATION</span>
+            <h1 class="catalogue-title">Order #{{ order.order_number|default:order.pk }}</h1>
+            <p class="order-meta-stamp">Placed on {{ order.created_at|date:'F j, Y · g:i A' }} by {{ order.user.username }}</p>
+        </div>
+        <div class="order-status-pill-wrap">
+            <span class="status-pill status-{{ order.status|lower }} status-large">{{ order.status }}</span>
+        </div>
+    </div>
+
+    <!-- Order Timeline Bar -->
+    <div class="order-tracker-card">
+        <div class="tracker-steps">
+            <div class="tracker-step {% if order.status in 'Pending Processing Shipped Delivered' %}active{% endif %}">
+                <span class="tracker-circle">1</span>
+                <span class="tracker-label">Order Placed</span>
+            </div>
+            <div class="tracker-line {% if order.status in 'Processing Shipped Delivered' %}active{% endif %}"></div>
+            <div class="tracker-step {% if order.status in 'Processing Shipped Delivered' %}active{% endif %}">
+                <span class="tracker-circle">2</span>
+                <span class="tracker-label">Processing</span>
+            </div>
+            <div class="tracker-line {% if order.status in 'Shipped Delivered' %}active{% endif %}"></div>
+            <div class="tracker-step {% if order.status in 'Shipped Delivered' %}active{% endif %}">
+                <span class="tracker-circle">3</span>
+                <span class="tracker-label">Shipped</span>
+            </div>
+            <div class="tracker-line {% if order.status == 'Delivered' %}active{% endif %}"></div>
+            <div class="tracker-step {% if order.status == 'Delivered' %}active{% endif %}">
+                <span class="tracker-circle">4</span>
+                <span class="tracker-label">Delivered</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="order-detail-grid">
+        <!-- Order Items Column -->
+        <div class="order-items-column">
+            <h3 class="subheading-h3">Purchased Items ({{ items|length }})</h3>
+            <div class="order-items-table">
+                {% for row in items %}
+                    <article class="order-item-row">
+                        <div class="order-item-thumb" style="background-image: url('{{ row.item.jersey.display_image }}');"></div>
+                        <div class="order-item-desc">
+                            <span class="order-item-team">{{ row.item.jersey.team }}</span>
+                            <h4 class="order-item-name">{{ row.item.jersey.name }}</h4>
+                            <div class="order-item-tags">
+                                <span class="meta-size-badge">Size: {{ row.item.size }}</span>
+                                <span class="meta-rate">Qty: {{ row.item.quantity }} × ₹{{ row.item.price|default:row.item.unit_price|floatformat:2 }}</span>
+                            </div>
+                        </div>
+                        <div class="order-item-subtotal">
+                            <strong>₹{{ row.subtotal|floatformat:2 }}</strong>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+
+            <div class="shipping-address-card">
+                <h3 class="subheading-h3">📍 Delivery Address</h3>
+                <p class="address-text">{{ order.shipping_address|linebreaksbr }}</p>
+            </div>
+        </div>
+
+        <!-- Payment & Financials Column -->
+        <aside class="order-payment-column">
+            <div class="cart-summary-card">
+                <span class="summary-eyebrow">PAYMENT SUMMARY</span>
+                <h3 class="summary-title">Financial Record</h3>
+
+                <div class="summary-item-row">
+                    <span>Payment Method</span>
+                    <strong>{{ order.payment.payment_method|default:'Cash on delivery' }}</strong>
+                </div>
+
+                <div class="summary-item-row">
+                    <span>Payment Status</span>
+                    <span class="status-pill status-{{ order.payment.payment_status|lower }}">
+                        {{ order.payment.payment_status|default:'Pending' }}
+                    </span>
+                </div>
+
+                <div class="summary-item-row">
+                    <span>Transaction ID</span>
+                    <code class="txn-code">{{ order.payment.transaction_id|default:order.payment.transaction_reference|default:'TXN-PENDING' }}</code>
+                </div>
+
+                <div class="summary-item-row">
+                    <span>Payment Date</span>
+                    <span>{{ order.payment.payment_date|date:'M j, Y' }}</span>
+                </div>
+
+                <div class="summary-total-divider"></div>
+
+                <div class="summary-total-row">
+                    <span>Grand Total</span>
+                    <span class="total-highlight">₹{{ order.total_amount|floatformat:2 }}</span>
+                </div>
+
+                <div class="invoice-dl-wrap" style="margin-top:16px;">
+                    <a href="{% url 'order_invoice' order.pk %}" class="btn btn-primary btn-block" target="_blank" style="display:flex; align-items:center; justify-content:center; gap:8px;">
+                        🧾 View &amp; Print Invoice
+                    </a>
+                </div>
+
+                {% if is_store_staff %}
+                    <div class="staff-manage-link-wrap" style="margin-top:10px;">
+                        <a href="{% url 'manage_orders' %}?q={{ order.order_number }}" class="btn btn-secondary btn-block">
+                            ⚙️ Manage Status in Dashboard
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
+</section>
+{% endblock %}

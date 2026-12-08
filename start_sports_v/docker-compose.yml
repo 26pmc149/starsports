@@ -1,0 +1,21 @@
+services:
+  web:
+    build: .
+    container_name: star_sports_web
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-8000}:8000"
+    environment:
+      DJANGO_DEBUG: "${DJANGO_DEBUG:-False}"
+      DJANGO_SECRET_KEY: "${DJANGO_SECRET_KEY:-change-me-to-a-long-random-string}"
+      DJANGO_ALLOWED_HOSTS: "${DJANGO_ALLOWED_HOSTS:-*}"
+      DJANGO_CSRF_TRUSTED_ORIGINS: "${DJANGO_CSRF_TRUSTED_ORIGINS:-}"
+      DJANGO_SECURE_SSL: "${DJANGO_SECURE_SSL:-False}"
+      DJANGO_DB_PATH: "/app/data/db.sqlite3"
+      SEED_DATA: "${SEED_DATA:-false}"
+      GUNICORN_WORKERS: "${GUNICORN_WORKERS:-3}"
+    volumes:
+      - sqlite_data:/app/data
+
+volumes:
+  sqlite_data:

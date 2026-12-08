@@ -1,0 +1,203 @@
+{% extends 'store/base.html' %}
+{% block title %}{{ jersey.team }} - {{ jersey.name }} | Star Sports{% endblock %}
+
+{% block content %}
+<section class="section-container detail-shell">
+    <a class="back-link" href="{% url 'category' jersey.category_slug %}">← Back to {{ jersey.category_name }}</a>
+
+    <div class="detail-layout">
+        <!-- Visual Column -->
+        <div class="detail-gallery">
+            <div class="detail-main-image" style="background-image: url('{{ jersey.display_image }}');">
+                <span class="badge-sport">{{ jersey.category_name }}</span>
+                {% if jersey.total_stock <= 5 and jersey.total_stock > 0 %}
+                    <span class="badge-stock badge-low">Low Stock Across Sizes ({{ jersey.total_stock }} left)</span>
+                {% elif jersey.total_stock == 0 %}
+                    <span class="badge-stock badge-out">Currently Out of Stock</span>
+                {% endif %}
+            </div>
+            <div class="gallery-badges">
+                <div class="badge-feature">⚡ Matchday Spec</div>
+                <div class="badge-feature">🛡️ 100% Authentic Fabric</div>
+                <div class="badge-feature">📦 Dispatch in 24h</div>
+            </div>
+        </div>
+
+        <!-- Product Details & Form Column -->
+        <div class="detail-info-pane">
+            <span class="detail-team-badge">{{ jersey.team }}</span>
+            <h1 class="detail-product-title">{{ jersey.name }}</h1>
+            <div class="detail-price-row">
+                <span class="detail-price">₹{{ jersey.price|floatformat:2 }}</span>
+                <span class="detail-tax-note">Inclusive of all taxes & free shipping</span>
+            </div>
+            <div class="detail-wishlist-action">
+                {% include 'store/_wishlist_button.html' with jersey=jersey %}
+            </div>
+
+            <p class="detail-desc-text">
+                {{ jersey.description|default:"Engineered with high-ventilation athletic mesh, heat-applied crest, and precision athletic cut for peak comfort on and off the pitch." }}
+            </p>
+
+            <form class="purchase-form-card" method="post" action="{% url 'add_to_cart' jersey.id %}">
+                {% csrf_token %}
+
+                <!-- Size Selection -->
+                <div class="form-section">
+                    <div class="size-header-row">
+                        <label class="form-label">Select Size</label>
+                        <span id="stock-feedback" class="stock-status-note">
+                            {% if jersey.total_stock > 0 %}Please pick an available size{% else %}Out of stock{% endif %}
+                        </span>
+                    </div>
+
+                    <div class="size-selector-grid" role="radiogroup" aria-label="Available jersey sizes">
+                        {% for ps in sizes %}
+                            <label class="size-pill-label {% if ps.stock < 1 %}size-pill-disabled{% endif %}">
+                                <input type="radio"
+                                       name="size"
+                                       value="{{ ps.size }}"
+                                       data-stock="{{ ps.stock }}"
+                                       {% if forloop.first and ps.stock > 0 %}checked{% endif %}
+                                       {% if ps.stock < 1 %}disabled{% endif %}
+                                       onchange="updateStockFeedback(this)">
+                                <span class="size-pill-box">
+                                    <strong class="size-label">{{ ps.size }}</strong>
+                                    <small class="size-stock-tag">
+                                        {% if ps.stock > 0 %}{{ ps.stock }} in stock{% else %}Sold out{% endif %}
+                                    </small>
+                                </span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Quantity Selection -->
+                <div class="form-section quantity-section">
+                    <label class="form-label" for="quantity-input">Quantity</label>
+                    <div class="qty-stepper-wrap">
+                        <button type="button" class="btn-qty" onclick="changeQty(-1)">−</button>
+                        <input id="quantity-input"
+                               type="number"
+                               name="quantity"
+                               value="1"
+                               min="1"
+                               max="{% if jersey.total_stock > 0 %}{{ jersey.total_stock }}{% else %}1{% endif %}"
+                               class="qty-field"
+                               readonly>
+                        <button type="button" class="btn-qty" onclick="changeQty(1)">+</button>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                {% if jersey.total_stock > 0 %}
+                    <button class="btn btn-primary btn-block btn-add-cart" type="submit">
+                        <span>Add To Lineup</span>
+                        <span>↗</span>
+                    </button>
+                {% else %}
+                    <button class="btn btn-disabled btn-block" type="button" disabled>
+                        Sold Out For Now
+                    </button>
+                {% endif %}
+            </form>
+
+            <!-- Store Guarantee Points -->
+            <div class="detail-trust-points">
+                <div class="trust-item">
+                    <span class="trust-icon">✓</span>
+                    <div>
+                        <strong>Official Licensed Product</strong>
+                        <span>Direct club manufacturer authentic hologram included</span>
+                    </div>
+                </div>
+                <div class="trust-item">
+                    <span class="trust-icon">✓</span>
+                    <div>
+                        <strong>Hassle-Free 30-Day Returns</strong>
+                        <span>Exchange any unworn jersey with tags attached</span>
+                    </div>
+                </div>
+                <div class="trust-item">
+                    <span class="trust-icon">✓</span>
+                    <div>
+                        <strong>Free Express Delivery</strong>
+                        <span>Delivered to your door in 2-4 business days</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Jerseys in same category -->
+    {% if related_jerseys %}
+    <div class="related-section">
+        <h2 class="section-title">More {{ jersey.category_name }} Kits</h2>
+        <div class="product-cards-grid">
+            {% for r_jersey in related_jerseys %}
+                <article class="product-card">
+                    <a class="product-thumb-wrap" href="{% url 'jersey_detail' r_jersey.id %}">
+                        <div class="product-thumb" style="background-image: url('{{ r_jersey.display_image }}');">
+                            <span class="badge-sport">{{ r_jersey.category_name }}</span>
+                        </div>
+                    </a>
+                    <div class="product-card-body">
+                        <span class="product-card-team">{{ r_jersey.team }}</span>
+                        <h3 class="product-card-title">
+                            <a href="{% url 'jersey_detail' r_jersey.id %}">{{ r_jersey.name }}</a>
+                        </h3>
+                        <div class="product-card-footer">
+                            <span class="product-price">₹{{ r_jersey.price|floatformat:2 }}</span>
+                            <div class="product-card-actions">
+                                {% include 'store/_wishlist_button.html' with jersey=r_jersey %}
+                                <a href="{% url 'jersey_detail' r_jersey.id %}" class="btn-card-action">View Kit <span>↗</span></a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</section>
+
+<script>
+function updateStockFeedback(radio) {
+    const stock = parseInt(radio.getAttribute('data-stock'), 10);
+    const feedback = document.getElementById('stock-feedback');
+    const qtyInput = document.getElementById('quantity-input');
+
+    if (stock <= 5 && stock > 0) {
+        feedback.innerHTML = `<span class="stock-warn">⚠️ Only ${stock} units remaining in size ${radio.value}!</span>`;
+    } else if (stock > 5) {
+        feedback.innerHTML = `<span class="stock-ok">✓ Size ${radio.value} is in stock (${stock} available)</span>`;
+    } else {
+        feedback.innerHTML = `<span class="stock-danger">❌ Size ${radio.value} is sold out</span>`;
+    }
+
+    qtyInput.max = stock > 0 ? stock : 1;
+    if (parseInt(qtyInput.value, 10) > stock) {
+        qtyInput.value = stock > 0 ? stock : 1;
+    }
+}
+
+function changeQty(delta) {
+    const input = document.getElementById('quantity-input');
+    const min = parseInt(input.min, 10) || 1;
+    const max = parseInt(input.max, 10) || 99;
+    let current = parseInt(input.value, 10) || 1;
+    let nextVal = current + delta;
+    if (nextVal >= min && nextVal <= max) {
+        input.value = nextVal;
+    }
+}
+
+// Initialise feedback for currently checked radio
+document.addEventListener('DOMContentLoaded', () => {
+    const checkedRadio = document.querySelector('input[name="size"]:checked');
+    if (checkedRadio) {
+        updateStockFeedback(checkedRadio);
+    }
+});
+</script>
+{% endblock %}

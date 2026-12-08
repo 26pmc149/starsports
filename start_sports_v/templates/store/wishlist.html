@@ -1,0 +1,51 @@
+{% extends 'store/base.html' %}
+{% block title %}My Wishlist | Star Sports{% endblock %}
+
+{% block content %}
+<section class="section-container catalogue-shell">
+    <div class="catalogue-header">
+        <div>
+            <span class="section-eyebrow">SAVED FOR LATER</span>
+            <h1 class="catalogue-title">My Wishlist</h1>
+            <p class="catalogue-subtitle">Keep your favorite jerseys close and come back when you're ready.</p>
+        </div>
+    </div>
+
+    <div class="product-cards-grid">
+        {% for item in items %}
+            {% with jersey=item.jersey %}
+                <article class="product-card">
+                    <a class="product-thumb-wrap" href="{% url 'jersey_detail' jersey.id %}">
+                        <div class="product-thumb" style="background-image: url('{{ jersey.display_image }}');">
+                            <span class="badge-sport">{{ jersey.category_name }}</span>
+                            {% if jersey.total_stock == 0 %}
+                                <span class="badge-stock badge-out">Sold Out</span>
+                            {% endif %}
+                        </div>
+                    </a>
+                    <div class="product-card-body">
+                        <span class="product-card-team">{{ jersey.team }}</span>
+                        <h2 class="product-card-title">
+                            <a href="{% url 'jersey_detail' jersey.id %}">{{ jersey.name }}</a>
+                        </h2>
+                        <div class="product-card-footer">
+                            <span class="product-price">₹{{ jersey.price|floatformat:2 }}</span>
+                            <div class="product-card-actions">
+                                {% include 'store/_wishlist_button.html' with jersey=jersey %}
+                                <a href="{% url 'jersey_detail' jersey.id %}" class="btn-card-action">View Kit <span>↗</span></a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            {% endwith %}
+        {% empty %}
+            <div class="empty-catalogue-box">
+                <div class="empty-icon">♡</div>
+                <h2>Your wishlist is empty.</h2>
+                <p>Save jerseys you're interested in and they'll be waiting for you here.</p>
+                <a href="{% url 'catalogue' %}" class="btn btn-primary">Browse Jerseys</a>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends 'store/base.html' %}
+{% block title %}Shopping Cart | Star Sports{% endblock %}
+
+{% block content %}
+<section class="section-container cart-shell">
+    <div class="cart-title-row">
+        <div>
+            <span class="section-eyebrow">YOUR MATCHDAY SQUAD</span>
+            <h1 class="catalogue-title">Shopping Cart</h1>
+        </div>
+        <a class="view-all-link" href="{% url 'catalogue' %}">Continue Shopping ↗</a>
+    </div>
+
+    {% if items %}
+    <div class="cart-grid-layout">
+        <!-- Cart Items List -->
+        <div class="cart-items-column">
+            {% for item in items %}
+            <article class="cart-item-card">
+                <a class="cart-item-thumb-link" href="{% url 'jersey_detail' item.jersey.id %}">
+                    <div class="cart-item-thumb" style="background-image: url('{{ item.jersey.display_image }}');"></div>
+                </a>
+
+                <div class="cart-item-details">
+                    <span class="cart-item-team">{{ item.jersey.team }}</span>
+                    <h3 class="cart-item-title">
+                        <a href="{% url 'jersey_detail' item.jersey.id %}">{{ item.jersey.name }}</a>
+                    </h3>
+                    <div class="cart-item-meta">
+                        <span class="meta-size-badge">Size: <strong>{{ item.size }}</strong></span>
+                        <span class="meta-rate">₹{{ item.unit_price|floatformat:2 }} each</span>
+                        <span class="meta-stock-note">({{ item.stock }} available)</span>
+                    </div>
+
+                    <!-- Quantity Update Form -->
+                    <form class="cart-qty-form" method="post" action="{% url 'update_cart' item.id %}">
+                        {% csrf_token %}
+                        <label for="qty-{{ item.id }}">Qty:</label>
+                        <input id="qty-{{ item.id }}"
+                               type="number"
+                               name="quantity"
+                               value="{{ item.quantity }}"
+                               min="1"
+                               max="{{ item.stock }}"
+                               class="cart-qty-input">
+                        <button type="submit" class="btn-update-qty">Update</button>
+                    </form>
+                </div>
+
+                <div class="cart-item-actions">
+                    <div class="cart-item-subtotal">₹{{ item.subtotal|floatformat:2 }}</div>
+                    <form method="post" action="{% url 'remove_from_cart' item.id %}">
+                        {% csrf_token %}
+                        <button class="btn-remove-item" type="submit" title="Remove kit from cart">
+                            🗑️ Remove
+                        </button>
+                    </form>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        <!-- Order Summary Card -->
+        <aside class="cart-summary-card">
+            <span class="summary-eyebrow">ORDER SUMMARY</span>
+            <h3 class="summary-title">Summary Breakdown</h3>
+
+            <div class="summary-item-row">
+                <span>Items Subtotal</span>
+                <strong>₹{{ total|floatformat:2 }}</strong>
+            </div>
+            <div class="summary-item-row">
+                <span>Standard Shipping</span>
+                <span class="badge-free">FREE</span>
+            </div>
+            <div class="summary-item-row">
+                <span>Estimated Delivery</span>
+                <span>2 - 4 Business Days</span>
+            </div>
+
+            <div class="summary-total-divider"></div>
+
+            <div class="summary-total-row">
+                <span>Grand Total</span>
+                <span class="total-highlight">₹{{ total|floatformat:2 }}</span>
+            </div>
+
+            <a class="btn btn-primary btn-block btn-checkout" href="{% url 'checkout' %}">
+                <span>Proceed To Checkout</span>
+                <span>↗</span>
+            </a>
+
+            <div class="summary-guarantees">
+                <span>🔒 SSL 256-Bit Encrypted Checkout</span>
+                <span>⚡ Real-Time Stock Reservation</span>
+                <span>✓ 30-Day Free Kit Exchange</span>
+            </div>
+        </aside>
+    </div>
+    {% else %}
+    <div class="empty-cart-card">
+        <div class="empty-cart-icon">🛒</div>
+        <h2>Your lineup is currently empty.</h2>
+        <p>Pick an official matchday jersey from your favorite club or national team to get started.</p>
+        <a class="btn btn-primary" href="{% url 'catalogue' %}">Explore Kits Catalogue <span>↗</span></a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends 'store/admin/base_admin.html' %}
+{% block title %}{% if is_new %}Add New Jersey{% else %}Edit {{ jersey.name }}{% endif %} | Star Sports Admin{% endblock %}
+{% block staff_title %}{% if is_new %}Create New Jersey Catalogue Item{% else %}Edit Jersey: {{ jersey.name }}{% endif %}{% endblock %}
+
+{% block staff_content %}
+<div class="staff-form-container">
+    <div class="staff-card-panel">
+        <div class="panel-header">
+            <h3>{% if is_new %}New Jersey Specifications{% else %}Update Specifications & Sizes{% endif %}</h3>
+            <a href="{% url 'staff_jerseys' %}" class="view-all-link">← Cancel & Return</a>
+        </div>
+
+        <form method="post" class="staff-form">
+            {% csrf_token %}
+
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label for="id_name" class="form-label">Jersey Model / Kit Name *</label>
+                    {{ form.name }}
+                    <small class="form-help">e.g. Home Kit 2026/27 or Icon Edition Gold</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="id_team" class="form-label">Team / Club / Franchise *</label>
+                    {{ form.team }}
+                    <small class="form-help">e.g. Real Madrid or Los Angeles Lakers</small>
+                </div>
+            </div>
+
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label for="id_category_record" class="form-label">Category / Sport Arena *</label>
+                    {{ form.category_record }}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_price" class="form-label">Retail Price (INR ₹) *</label>
+                    {{ form.price }}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="id_image_url" class="form-label">Image URL</label>
+                {{ form.image_url }}
+                <small class="form-help">Direct link to jersey photograph (Unsplash or image host)</small>
+            </div>
+
+            <div class="form-group">
+                <label for="id_description" class="form-label">Product Description</label>
+                {{ form.description }}
+            </div>
+
+            <div class="form-group-checkbox">
+                {{ form.is_active }}
+                <label for="id_is_active">Active & Available for Customer Purchase</label>
+            </div>
+
+            <!-- Size Matrix Setup -->
+            <div class="size-matrix-setup-box">
+                <h4 class="subheading-h3">Size Stock Quantities (ProductSize Records)</h4>
+                <p class="form-help">Set the starting inventory quantity available for each standard jersey size:</p>
+
+                <div class="size-inputs-row">
+                    {% if is_new %}
+                        <div class="size-input-col">
+                            <label>Size S</label>
+                            <input type="number" name="stock_S" value="10" min="0" class="form-input">
+                        </div>
+                        <div class="size-input-col">
+                            <label>Size M</label>
+                            <input type="number" name="stock_M" value="15" min="0" class="form-input">
+                        </div>
+                        <div class="size-input-col">
+                            <label>Size L</label>
+                            <input type="number" name="stock_L" value="20" min="0" class="form-input">
+                        </div>
+                        <div class="size-input-col">
+                            <label>Size XL</label>
+                            <input type="number" name="stock_XL" value="10" min="0" class="form-input">
+                        </div>
+                        <div class="size-input-col">
+                            <label>Size XXL</label>
+                            <input type="number" name="stock_XXL" value="5" min="0" class="form-input">
+                        </div>
+                    {% else %}
+                        {% for ps in sizes %}
+                            <div class="size-input-col">
+                                <label>Size {{ ps.size }}</label>
+                                <input type="number" name="size_stock_{{ ps.pk }}" value="{{ ps.stock }}" min="0" class="form-input">
+                            </div>
+                        {% empty %}
+                            <p class="text-muted">No sizes defined yet. They will be generated automatically.</p>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-actions-row">
+                <button type="submit" class="btn btn-primary">
+                    {% if is_new %}Save & Publish Jersey{% else %}Update Jersey{% endif %}
+                </button>
+                <a href="{% url 'staff_jerseys' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

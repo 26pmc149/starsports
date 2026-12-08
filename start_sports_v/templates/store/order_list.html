@@ -1,0 +1,64 @@
+{% extends 'store/base.html' %}
+{% block title %}My Order History | Star Sports{% endblock %}
+
+{% block content %}
+<section class="section-container account-shell">
+    <div class="cart-title-row">
+        <div>
+            <span class="section-eyebrow">ACCOUNT HISTORY</span>
+            <h1 class="catalogue-title">Your Matchday Orders</h1>
+        </div>
+        <a class="view-all-link" href="{% url 'catalogue' %}">Shop More Kits ↗</a>
+    </div>
+
+    {% if orders %}
+    <div class="orders-list-grid">
+        {% for order in orders %}
+            <article class="order-summary-card">
+                <div class="order-card-header">
+                    <div>
+                        <span class="order-date-tag">{{ order.created_at|date:'M j, Y · g:i A' }}</span>
+                        <h3 class="order-card-number">Order #{{ order.order_number|default:order.pk }}</h3>
+                    </div>
+                    <span class="status-pill status-{{ order.status|lower }}">{{ order.status }}</span>
+                </div>
+
+                <div class="order-card-items-preview">
+                    {% for item in order.items.all %}
+                        <div class="order-preview-chip">
+                            <span class="chip-dot"></span>
+                            <span>{{ item.quantity }}x {{ item.jersey.team }} (Size {{ item.size }})</span>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="order-card-footer">
+                    <div>
+                        <span class="order-total-label">Total Amount:</span>
+                        <strong class="order-total-val">₹{{ order.total_amount|floatformat:2 }}</strong>
+                    </div>
+                    <div class="order-footer-actions">
+                        {% if order.payment %}
+                            <span class="payment-method-pill">{{ order.payment.payment_method }} · {{ order.payment.payment_status }}</span>
+                        {% endif %}
+                        <a href="{% url 'order_detail' order.pk %}" class="btn-view-order">
+                            View Details <span>↗</span>
+                        </a>
+                        <a href="{% url 'order_invoice' order.pk %}" class="btn-view-order" target="_blank" style="background:rgba(215,239,82,0.08); color:var(--accent-lime); border:1px solid rgba(215,239,82,0.2);">
+                            🧾 Invoice
+                        </a>
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-cart-card">
+        <div class="empty-cart-icon">📦</div>
+        <h2>No orders placed yet.</h2>
+        <p>When you complete a purchase, your order history and tracking statuses will appear right here.</p>
+        <a class="btn btn-primary" href="{% url 'catalogue' %}">Browse Kits Catalogue <span>↗</span></a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

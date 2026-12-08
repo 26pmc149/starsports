@@ -1,0 +1,67 @@
+{% extends 'store/base.html' %}
+{% block title %}Create Account | Star Sports{% endblock %}
+
+{% block content %}
+<section class="section-container auth-shell">
+    <div class="auth-panel">
+        <span class="section-eyebrow">JOIN THE CLUB</span>
+        <h1 class="auth-title">Start your<br><em class="highlight-lime">next season.</em></h1>
+        <p class="auth-intro">Create an account to save your lineup and keep every matchday within reach.</p>
+
+        <form method="post" class="auth-form-card" id="register-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="alert-box alert-error" role="alert">
+                    <span class="alert-icon">⚠️</span>
+                    <span class="alert-text">{{ form.non_field_errors }}</span>
+                </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="{{ form.username.id_for_label }}" class="form-label">Username</label>
+                {{ form.username }}
+                {% for error in form.username.errors %}
+                    <p class="field-error" role="alert">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.email.id_for_label }}" class="form-label">Email address</label>
+                {{ form.email }}
+                {% for error in form.email.errors %}
+                    <p class="field-error" role="alert">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.password1.id_for_label }}" class="form-label">Password</label>
+                {{ form.password1 }}
+                {% for error in form.password1.errors %}
+                    <p class="field-error" role="alert">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.password2.id_for_label }}" class="form-label">Confirm password</label>
+                {{ form.password2 }}
+                {% for error in form.password2.errors %}
+                    <p class="field-error" role="alert">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <button class="btn btn-primary btn-block btn-auth-submit" type="submit">
+                <span>Create Account</span>
+                <span>↗</span>
+            </button>
+        </form>
+
+        <p class="account-link">Already have an account? <a href="{% url 'login' %}">Log in ↗</a></p>
+    </div>
+
+    <div class="auth-visual-side">
+        <div class="auth-visual-art">
+            <span class="auth-watermark">PLAY<br>YOUR<br>PART</span>
+        </div>
+    </div>
+</section>
+{% endblock %}

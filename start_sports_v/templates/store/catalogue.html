@@ -1,0 +1,105 @@
+{% extends 'store/base.html' %}
+{% block title %}All Sports Jerseys | Star Sports Matchday Catalogue{% endblock %}
+
+{% block content %}
+<section class="section-container catalogue-shell">
+    <div class="catalogue-header">
+        <div>
+            <span class="section-eyebrow">COMPLETE CATALOGUE</span>
+            <h1 class="catalogue-title">All Sports Jerseys</h1>
+            <p class="catalogue-subtitle">Explore authentic club, national, and championship jerseys across all sporting disciplines.</p>
+        </div>
+
+        <form class="catalogue-search-bar" method="get" action="{% url 'catalogue' %}">
+            {% if selected_category_slug %}
+                <input type="hidden" name="category" value="{{ selected_category_slug }}">
+            {% endif %}
+            <input type="search" name="q" value="{{ search_query }}" placeholder="Search team, club, or kit name..." aria-label="Search catalogue">
+            <button type="submit" aria-label="Submit search">🔍 Search</button>
+            {% if search_query or selected_category_slug %}
+                <a href="{% url 'catalogue' %}" class="btn-clear-search">Reset</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Filter & Sort Bar -->
+    <div class="filter-sort-bar">
+        <div class="category-filter-chips">
+            <a href="{% url 'catalogue' %}{% if search_query %}?q={{ search_query }}{% endif %}"
+               class="chip-link {% if not selected_category_slug %}active{% endif %}">
+                All Sports
+            </a>
+            {% for cat in categories %}
+                <a href="{% url 'catalogue' %}?category={{ cat.slug }}{% if search_query %}&q={{ search_query }}{% endif %}"
+                   class="chip-link {% if selected_category_slug == cat.slug %}active{% endif %}">
+                    {{ cat.name }}
+                </a>
+            {% endfor %}
+        </div>
+
+        <form class="sort-selector-form" method="get" action="{% url 'catalogue' %}">
+            {% if selected_category_slug %}
+                <input type="hidden" name="category" value="{{ selected_category_slug }}">
+            {% endif %}
+            {% if search_query %}
+                <input type="hidden" name="q" value="{{ search_query }}">
+            {% endif %}
+            <label for="sort-select">Sort by:</label>
+            <select id="sort-select" name="sort" onchange="this.form.submit()">
+                <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest First</option>
+                <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                <option value="name" {% if sort == 'name' %}selected{% endif %}>Team Name A-Z</option>
+            </select>
+        </form>
+    </div>
+
+    <!-- Jersey Grid -->
+    <div class="product-cards-grid">
+        {% for jersey in jerseys %}
+            <article class="product-card">
+                <a class="product-thumb-wrap" href="{% url 'jersey_detail' jersey.id %}">
+                    <div class="product-thumb" style="background-image: url('{{ jersey.display_image }}');">
+                        <span class="badge-sport">{{ jersey.category_name }}</span>
+                        {% if jersey.total_stock <= 5 and jersey.total_stock > 0 %}
+                            <span class="badge-stock badge-low">Low Stock ({{ jersey.total_stock }})</span>
+                        {% elif jersey.total_stock == 0 %}
+                            <span class="badge-stock badge-out">Sold Out</span>
+                        {% endif %}
+                    </div>
+                </a>
+                <div class="product-card-body">
+                    <span class="product-card-team">{{ jersey.team }}</span>
+                    <h3 class="product-card-title">
+                        <a href="{% url 'jersey_detail' jersey.id %}">{{ jersey.name }}</a>
+                    </h3>
+                    <div class="product-card-sizes">
+                        {% for s in jersey.sizes.all %}
+                            <span class="size-chip {% if s.stock == 0 %}size-chip-disabled{% endif %}">{{ s.size }}</span>
+                        {% empty %}
+                            <span class="size-chip">S</span>
+                            <span class="size-chip">M</span>
+                            <span class="size-chip">L</span>
+                            <span class="size-chip">XL</span>
+                        {% endfor %}
+                    </div>
+                    <div class="product-card-footer">
+                        <span class="product-price">₹{{ jersey.price|floatformat:2 }}</span>
+                        <div class="product-card-actions">
+                            {% include 'store/_wishlist_button.html' with jersey=jersey %}
+                            <a href="{% url 'jersey_detail' jersey.id %}" class="btn-card-action">View Kit <span>↗</span></a>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-catalogue-box">
+                <div class="empty-icon">👕</div>
+                <h2>No jerseys matched your filter.</h2>
+                <p>We couldn't find any kits matching "{{ search_query }}". Try searching for a club, national team, or clear filters.</p>
+                <a href="{% url 'catalogue' %}" class="btn btn-primary">Reset All Filters</a>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

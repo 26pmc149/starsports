@@ -1,0 +1,44 @@
+{% extends 'store/base.html' %}
+
+{% block content %}
+<section class="section-container staff-portal-shell">
+    <div class="staff-portal-header">
+        <div class="staff-title-col">
+            <span class="staff-badge">⚡ STAR SPORTS ADMIN PORTAL</span>
+            <h1 class="catalogue-title">{% block staff_title %}Administration Center{% endblock %}</h1>
+            <p class="staff-subtitle">Manage store categories, jersey catalogue, size stock matrices, orders, and payment records.</p>
+        </div>
+        <div class="staff-actions-col">
+            <a href="{% url 'home' %}" class="btn btn-secondary">← Back to Storefront</a>
+            <a href="/admin/" class="btn btn-secondary" target="_blank">Django Admin ↗</a>
+        </div>
+    </div>
+
+    <!-- Admin Navigation Tabs -->
+    <nav class="staff-nav-tabs" aria-label="Dashboard Tabs">
+        <a href="{% url 'staff_dashboard' %}" class="staff-tab {% if request.resolver_match.url_name == 'staff_dashboard' %}active{% endif %}">
+            📊 Overview
+        </a>
+        <a href="{% url 'staff_categories' %}" class="staff-tab {% if 'category' in request.resolver_match.url_name %}active{% endif %}">
+            📁 Categories
+        </a>
+        <a href="{% url 'staff_jerseys' %}" class="staff-tab {% if 'jersey' in request.resolver_match.url_name %}active{% endif %}">
+            👕 Jerseys Catalogue
+        </a>
+        <a href="{% url 'staff_stock' %}" class="staff-tab {% if request.resolver_match.url_name == 'staff_stock' %}active{% endif %}">
+            📦 Stock Matrix
+        </a>
+        <a href="{% url 'manage_orders' %}" class="staff-tab {% if request.resolver_match.url_name == 'manage_orders' %}active{% endif %}">
+            🛒 Orders
+        </a>
+        <a href="{% url 'staff_payments' %}" class="staff-tab {% if request.resolver_match.url_name == 'staff_payments' %}active{% endif %}">
+            💳 Payments
+        </a>
+    </nav>
+
+    <!-- Admin Tab Body Content -->
+    <div class="staff-content-panel">
+        {% block staff_content %}{% endblock %}
+    </div>
+</section>
+{% endblock %}

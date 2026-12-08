@@ -1,0 +1,16 @@
+{% if user.is_authenticated %}
+    <form class="wishlist-form" method="post" action="{% url 'toggle_wishlist' jersey.id %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button class="wishlist-button {% if jersey.id in wishlist_ids %}is-saved{% endif %}"
+                type="submit"
+                aria-label="{% if jersey.id in wishlist_ids %}Remove {{ jersey.name }} from wishlist{% else %}Add {{ jersey.name }} to wishlist{% endif %}"
+                title="{% if jersey.id in wishlist_ids %}Remove from wishlist{% else %}Add to wishlist{% endif %}">
+            <span aria-hidden="true">★</span>
+        </button>
+    </form>
+{% else %}
+    <a class="wishlist-button" href="{% url 'guest_landing' %}" aria-label="Log in or register to save {{ jersey.name }} to your wishlist">
+        <span aria-hidden="true">★</span>
+    </a>
+{% endif %}

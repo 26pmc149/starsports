@@ -1,0 +1,100 @@
+{% extends 'store/admin/base_admin.html' %}
+{% block title %}Order Management | Star Sports Admin{% endblock %}
+{% block staff_title %}Customer Order Management{% endblock %}
+
+{% block staff_content %}
+<div class="staff-card-panel">
+    <!-- Filter Toolbar -->
+    <div class="staff-filter-toolbar">
+        <div class="order-status-tabs">
+            <a href="{% url 'manage_orders' %}" class="order-tab-link {% if not status_filter %}active{% endif %}">All Orders</a>
+            <a href="{% url 'manage_orders' %}?status=Pending" class="order-tab-link {% if status_filter == 'Pending' %}active{% endif %}">Pending</a>
+            <a href="{% url 'manage_orders' %}?status=Processing" class="order-tab-link {% if status_filter == 'Processing' %}active{% endif %}">Processing</a>
+            <a href="{% url 'manage_orders' %}?status=Shipped" class="order-tab-link {% if status_filter == 'Shipped' %}active{% endif %}">Shipped</a>
+            <a href="{% url 'manage_orders' %}?status=Delivered" class="order-tab-link {% if status_filter == 'Delivered' %}active{% endif %}">Delivered</a>
+            <a href="{% url 'manage_orders' %}?status=Cancelled" class="order-tab-link {% if status_filter == 'Cancelled' %}active{% endif %}">Cancelled</a>
+        </div>
+
+        <form class="staff-filter-form" method="get" action="{% url 'manage_orders' %}">
+            {% if status_filter %}
+                <input type="hidden" name="status" value="{{ status_filter }}">
+            {% endif %}
+            <input type="search" name="q" value="{{ search_q }}" placeholder="Search by Order # or user..." class="staff-search-input">
+            <button type="submit" class="btn btn-secondary">Search</button>
+            {% if status_filter or search_q %}
+                <a href="{% url 'manage_orders' %}" class="btn-clear-search">Reset</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Orders Table -->
+    <div class="table-responsive">
+        <table class="staff-table">
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Date Placed</th>
+                    <th>Purchased Items</th>
+                    <th>Shipping Destination</th>
+                    <th>Total</th>
+                    <th>Status Update</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                    <tr>
+                        <td>
+                            <strong>{{ order.order_number|default:order.pk }}</strong>
+                        </td>
+                        <td>
+                            <strong>{{ order.user.username }}</strong><br>
+                            <small class="text-muted">{{ order.user.email }}</small>
+                        </td>
+                        <td>{{ order.created_at|date:'M j, Y' }}</td>
+                        <td>
+                            <div class="order-items-compact">
+                                {% for item in order.items.all %}
+                                    <div class="compact-item">
+                                        {{ item.quantity }}x {{ item.jersey.team }} ({{ item.size }})
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </td>
+                        <td>
+                            <small class="text-secondary" title="{{ order.shipping_address }}">
+                                {{ order.shipping_address|truncatechars:35 }}
+                            </small>
+                        </td>
+                        <td>
+                            <strong>₹{{ order.total_amount|floatformat:2 }}</strong>
+                        </td>
+                        <td>
+                            <form method="post" action="{% url 'manage_orders' %}" class="order-status-update-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="order_id" value="{{ order.pk }}">
+                                <select name="status" class="status-select status-select-{{ order.status|lower }}">
+                                    <option value="Pending" {% if order.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                    <option value="Processing" {% if order.status == 'Processing' %}selected{% endif %}>Processing</option>
+                                    <option value="Shipped" {% if order.status == 'Shipped' %}selected{% endif %}>Shipped</option>
+                                    <option value="Delivered" {% if order.status == 'Delivered' %}selected{% endif %}>Delivered</option>
+                                    <option value="Cancelled" {% if order.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                                </select>
+                                <button type="submit" class="btn-tiny">Save</button>
+                            </form>
+                        </td>
+                        <td>
+                            <a href="{% url 'order_detail' order.pk %}" class="btn-table-action">View Receipt</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted">No orders match the selected filters.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

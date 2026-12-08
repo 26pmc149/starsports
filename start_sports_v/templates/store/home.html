@@ -1,0 +1,154 @@
+{% extends 'store/base.html' %}
+{% block title %}Star Sports | Official Matchday Jerseys & Fanwear{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-content">
+        <span class="hero-badge">THE 2026 MATCHDAY COLLECTION</span>
+        <h1 class="hero-title">WEAR YOUR <span class="highlight-lime">COLORS.</span><br>OWN THE <span class="highlight-orange">GAME.</span></h1>
+        <p class="hero-subtitle">
+            Authentic match and stadium kits for the world's most iconic football clubs, basketball franchises, and cricket champions.
+        </p>
+        <div class="hero-actions">
+            <a href="{% url 'catalogue' %}" class="btn btn-primary">Explore All Kits <span>↗</span></a>
+            <a href="#sports-section" class="btn btn-secondary">Shop By Sport</a>
+        </div>
+        <div class="hero-stats">
+            <div class="stat-item">
+                <strong>100%</strong>
+                <span>Official Licensed</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <strong>50K+</strong>
+                <span>Kits Delivered</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <strong>24h</strong>
+                <span>Dispatch Ready</span>
+            </div>
+        </div>
+    </div>
+    <div class="hero-visual">
+        <div class="hero-image-card">
+            <div class="hero-card-tag">NEW SEASON ARRIVALS</div>
+            <div class="hero-card-title">Real Madrid · Lakers · Team India</div>
+            <div class="hero-card-foot">
+                <span>Breathable Tech Fabric</span>
+                <span class="hero-card-price">From ₹5,799</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Sports Categories Showcase -->
+<section id="sports-section" class="section-container">
+    <div class="section-header">
+        <div>
+            <span class="section-eyebrow">BROWSE BY ARENA</span>
+            <h2 class="section-title">Select Your Sport</h2>
+        </div>
+        <p class="section-desc">Official kits curated for the sports you live and breathe.</p>
+    </div>
+
+    <div class="category-cards-grid">
+        {% for cat in categories %}
+            <a href="{% url 'category' cat.slug %}" class="sport-card sport-{{ cat.slug }}">
+                <div class="sport-card-overlay"></div>
+                <div class="sport-card-top">
+                    <span class="sport-num">0{{ forloop.counter }}</span>
+                    <span class="sport-badge">OFFICIAL</span>
+                </div>
+                <div class="sport-card-bottom">
+                    <div>
+                        <span class="sport-sub">COLLECTION</span>
+                        <h3 class="sport-name">{{ cat.name }}</h3>
+                    </div>
+                    <span class="sport-arrow">↗</span>
+                </div>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Featured Jerseys Grid -->
+{% if featured_jerseys %}
+<section class="section-container bg-surface-contrast">
+    <div class="section-header">
+        <div>
+            <span class="section-eyebrow">MATCHDAY READY</span>
+            <h2 class="section-title">Featured Jerseys</h2>
+        </div>
+        <a href="{% url 'catalogue' %}" class="view-all-link">View Full Catalogue <span>↗</span></a>
+    </div>
+
+    <div class="product-cards-grid">
+        {% for jersey in featured_jerseys %}
+            <article class="product-card">
+                <a class="product-thumb-wrap" href="{% url 'jersey_detail' jersey.id %}">
+                    <div class="product-thumb" style="background-image: url('{{ jersey.display_image }}');">
+                        <span class="badge-sport">{{ jersey.category_name }}</span>
+                        {% if jersey.total_stock <= 5 and jersey.total_stock > 0 %}
+                            <span class="badge-stock badge-low">Low Stock ({{ jersey.total_stock }})</span>
+                        {% elif jersey.total_stock == 0 %}
+                            <span class="badge-stock badge-out">Sold Out</span>
+                        {% endif %}
+                    </div>
+                </a>
+                <div class="product-card-body">
+                    <span class="product-card-team">{{ jersey.team }}</span>
+                    <h3 class="product-card-title">
+                        <a href="{% url 'jersey_detail' jersey.id %}">{{ jersey.name }}</a>
+                    </h3>
+                    <div class="product-card-sizes">
+                        {% for s in jersey.sizes.all %}
+                            <span class="size-chip {% if s.stock == 0 %}size-chip-disabled{% endif %}">{{ s.size }}</span>
+                        {% empty %}
+                            <span class="size-chip">S</span>
+                            <span class="size-chip">M</span>
+                            <span class="size-chip">L</span>
+                            <span class="size-chip">XL</span>
+                        {% endfor %}
+                    </div>
+                    <div class="product-card-footer">
+                        <span class="product-price">₹{{ jersey.price|floatformat:2 }}</span>
+                        <div class="product-card-actions">
+                            {% include 'store/_wishlist_button.html' with jersey=jersey %}
+                            <a href="{% url 'jersey_detail' jersey.id %}" class="btn-card-action">View Kit <span>↗</span></a>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Star Sports Value Highlights -->
+<section class="section-container perks-section">
+    <div class="perks-grid">
+        <div class="perk-card">
+            <div class="perk-icon">🛡️</div>
+            <h3>100% Guaranteed Authentic</h3>
+            <p>Every single jersey is genuine, direct from licensed club manufacturers with holographic verification tags.</p>
+        </div>
+        <div class="perk-card">
+            <div class="perk-icon">⚡</div>
+            <h3>Express Dispatch</h3>
+            <p>Orders are dispatched within 24 hours in moisture-resistant tamper-proof packaging.</p>
+        </div>
+        <div class="perk-card">
+            <div class="perk-icon">🔄</div>
+            <h3>Easy 30-Day Exchanges</h3>
+            <p>Wrong size? No problem. Free and hassle-free size swaps within 30 days of delivery.</p>
+        </div>
+        <div class="perk-card">
+            <div class="perk-icon">🔒</div>
+            <h3>Secure Payments</h3>
+            <p>Seamless Cash on Delivery or instant online transfers with full transaction encryption.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

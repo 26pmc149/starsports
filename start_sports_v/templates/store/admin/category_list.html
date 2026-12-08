@@ -1,0 +1,90 @@
+{% extends 'store/admin/base_admin.html' %}
+{% block title %}Category Management | Star Sports Admin{% endblock %}
+{% block staff_title %}Category Management{% endblock %}
+
+{% block staff_content %}
+<div class="staff-dashboard-split">
+    <!-- Existing Categories List -->
+    <div class="staff-card-panel">
+        <div class="panel-header">
+            <h3>All Categories ({{ categories|length }})</h3>
+        </div>
+        <div class="table-responsive">
+            <table class="staff-table">
+                <thead>
+                    <tr>
+                        <th>Category Name</th>
+                        <th>Slug</th>
+                        <th>Jerseys</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cat in categories %}
+                        <tr>
+                            <td><strong>{{ cat.name }}</strong></td>
+                            <td><code>{{ cat.slug }}</code></td>
+                            <td><span class="meta-size-badge">{{ cat.jerseys_total }} kits</span></td>
+                            <td>
+                                {% if cat.is_active %}
+                                    <span class="status-pill status-delivered">Active</span>
+                                {% else %}
+                                    <span class="status-pill status-cancelled">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="table-actions-row">
+                                    <a href="{% url 'staff_category_edit' cat.pk %}" class="btn-table-action">Edit</a>
+                                    <form method="post" action="{% url 'staff_category_delete' cat.pk %}" style="display:inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-table-action-subtle">
+                                            {% if cat.is_active %}Deactivate{% else %}Activate{% endif %}
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">No categories created yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Add Category Form -->
+    <div class="staff-card-panel">
+        <div class="panel-header">
+            <h3>+ Create New Category</h3>
+        </div>
+        <form method="post" action="{% url 'staff_categories' %}" class="staff-form">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="id_name" class="form-label">Category Name *</label>
+                {{ form.name }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_slug" class="form-label">URL Slug *</label>
+                {{ form.slug }}
+                <small class="form-help">Unique slug used in URL, e.g. 'football' or 'basketball'</small>
+            </div>
+
+            <div class="form-group">
+                <label for="id_description" class="form-label">Description</label>
+                {{ form.description }}
+            </div>
+
+            <div class="form-group-checkbox">
+                {{ form.is_active }}
+                <label for="id_is_active">Make category active in catalogue</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Save New Category</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

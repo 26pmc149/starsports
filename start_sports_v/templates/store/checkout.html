@@ -1,0 +1,133 @@
+{% extends 'store/base.html' %}
+{% block title %}Checkout | Star Sports Matchday Store{% endblock %}
+
+{% block content %}
+<section class="section-container checkout-shell">
+    <div class="cart-title-row">
+        <div>
+            <span class="section-eyebrow">FINAL STEP</span>
+            <h1 class="catalogue-title">Complete Checkout</h1>
+        </div>
+        <a class="view-all-link" href="{% url 'cart' %}">← Return to Cart</a>
+    </div>
+
+    <div class="checkout-grid-layout">
+        <!-- Form Section -->
+        <div class="checkout-form-container">
+            <form class="checkout-main-form" method="post" action="{% url 'checkout' %}">
+                {% csrf_token %}
+
+                <div class="checkout-card">
+                    <h3 class="checkout-step-title">
+                        <span class="step-num">1</span>
+                        <span>Delivery & Shipping Address</span>
+                    </h3>
+                    <p class="step-desc">Enter your full shipping address where your jerseys should be delivered.</p>
+
+                    <div class="form-group">
+                        <label for="shipping_address" class="form-label">Full Street Address *</label>
+                        <textarea id="shipping_address"
+                                  name="shipping_address"
+                                  rows="4"
+                                  class="form-input"
+                                  placeholder="House/Apartment #, Street, Locality, City, State, Postal PIN Code"
+                                  required>{{ address }}</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone" class="form-label">Contact Phone Number</label>
+                        <input id="phone"
+                               type="text"
+                               name="phone"
+                               value="{{ phone }}"
+                               class="form-input"
+                               placeholder="+91 98765 43210">
+                    </div>
+                </div>
+
+                <div class="checkout-card">
+                    <h3 class="checkout-step-title">
+                        <span class="step-num">2</span>
+                        <span>Payment Method</span>
+                    </h3>
+                    <p class="step-desc">Select how you would like to settle this order.</p>
+
+                    <div class="payment-options-grid">
+                        <label class="payment-option-card">
+                            <input type="radio" name="payment_method" value="Cash on delivery" checked>
+                            <div class="payment-card-content">
+                                <span class="payment-card-title">💵 Cash on Delivery (COD)</span>
+                                <span class="payment-card-desc">Pay directly in cash or UPI when your jersey arrives at your doorstep.</span>
+                            </div>
+                        </label>
+
+                        <label class="payment-option-card">
+                            <input type="radio" name="payment_method" value="UPI / Net Banking">
+                            <div class="payment-card-content">
+                                <span class="payment-card-title">📱 UPI / Net Banking</span>
+                                <span class="payment-card-desc">Simulated immediate transaction reference recorded with instant confirmation.</span>
+                            </div>
+                        </label>
+
+                        <label class="payment-option-card">
+                            <input type="radio" name="payment_method" value="Manual transfer">
+                            <div class="payment-card-content">
+                                <span class="payment-card-title">🏦 Bank Wire / Manual Transfer</span>
+                                <span class="payment-card-desc">Direct bank account settlement with verified transaction identifier.</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="security-disclaimer">
+                        <span>🔒 Star Sports Security Notice:</span>
+                        We do not collect or store raw card numbers, PINs, or CVVs. All order and payment statuses are securely recorded via Django ORM.
+                    </div>
+                </div>
+
+                <button class="btn btn-primary btn-block btn-place-order" type="submit">
+                    <span>Place Matchday Order</span>
+                    <span>↗</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Order Summary Column -->
+        <aside class="checkout-summary-column">
+            <div class="cart-summary-card">
+                <span class="summary-eyebrow">ITEMS IN ORDER ({{ items|length }})</span>
+                <h3 class="summary-title">Order Breakdown</h3>
+
+                <div class="checkout-items-list">
+                    {% for item in items %}
+                        <div class="checkout-item-row">
+                            <div class="checkout-thumb" style="background-image: url('{{ item.jersey.display_image }}');"></div>
+                            <div class="checkout-item-info">
+                                <strong>{{ item.jersey.team }}</strong>
+                                <span>{{ item.jersey.name }}</span>
+                                <small>Size: {{ item.size }} · Qty: {{ item.quantity }}</small>
+                            </div>
+                            <span class="checkout-item-price">₹{{ item.jersey.price|floatformat:2 }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="summary-total-divider"></div>
+
+                <div class="summary-item-row">
+                    <span>Items Subtotal</span>
+                    <strong>₹{{ total|floatformat:2 }}</strong>
+                </div>
+                <div class="summary-item-row">
+                    <span>Delivery</span>
+                    <span class="badge-free">FREE</span>
+                </div>
+
+                <div class="summary-total-row">
+                    <span>Total Payable</span>
+                    <span class="total-highlight">₹{{ total|floatformat:2 }}</span>
+                </div>
+            </div>
+        </aside>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,260 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Star Sports | Official Matchday Jerseys{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}?v=3">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="site-body">
+    <!-- Announcement Bar -->
+    <div class="announcement-bar">
+        <span>⚡ OFFICIAL 2026 MATCHDAY KITS · 100% AUTHENTIC LICENSED JERSEYS · FREE EXPRESS SHIPPING ON ALL ORDERS</span>
+    </div>
+
+    <!-- Main Navigation Header -->
+    <header class="site-header">
+        <div class="header-left">
+            <a class="brand" href="{% url 'home' %}">
+                <span class="brand-mark">★</span>
+                <span class="brand-text">STAR<span class="brand-accent">SPORTS</span></span>
+            </a>
+            <nav class="main-nav" aria-label="Main catalogue navigation">
+                <a href="{% url 'home' %}" class="nav-item">Home</a>
+                <a href="{% url 'catalogue' %}" class="nav-item">All Kits</a>
+                <div class="nav-dropdown">
+                    <span class="nav-dropdown-trigger">Sports ▾</span>
+                    <div class="nav-dropdown-menu">
+                        {% for cat in nav_categories %}
+                            <a href="{% url 'category' cat.slug %}">{{ cat.name }}</a>
+                        {% empty %}
+                            <a href="{% url 'category' 'football' %}">Football</a>
+                            <a href="{% url 'category' 'basketball' %}">Basketball</a>
+                            <a href="{% url 'category' 'cricket' %}">Cricket</a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </nav>
+        </div>
+
+        <div class="header-right">
+            {% if is_store_staff %}
+                <a href="{% url 'staff_dashboard' %}" class="staff-badge-link" title="Open Dashboard">
+                    <span class="staff-dot"></span>Dashboard
+                </a>
+            {% endif %}
+
+            {% if user.is_authenticated %}
+                <div class="user-menu">
+                    {% if not is_store_staff %}
+                        <a href="{% url 'order_list' %}" class="nav-item">My Orders</a>
+                        <a href="{% url 'wishlist' %}" class="nav-item">Wishlist</a>
+                    {% endif %}
+                    <a href="{% url 'profile' %}" class="nav-item user-greeting">
+                        👤 {{ user.first_name|default:user.username }}
+                    </a>
+                    <form class="logout-form" method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="nav-button-ghost">Log out</button>
+                    </form>
+                </div>
+            {% else %}
+                <div class="guest-menu">
+                    <a href="{% url 'login' %}" class="nav-item">Log in</a>
+                    <a href="{% url 'register' %}" class="nav-button-pill">Sign up</a>
+                </div>
+            {% endif %}
+
+            <a class="cart-link" href="{% url 'cart' %}" aria-label="Shopping Cart">
+                <span class="cart-icon">🛒</span>
+                <span class="cart-text">Cart</span>
+                <span class="cart-count">{{ cart_count }}</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Global Floating Toast Notification Stack -->
+    <div id="toastContainer" class="toast-stack-container" aria-live="polite" aria-atomic="true">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="toast-card toast-{% if 'delete' in message.tags %}delete{% elif 'error' in message.tags %}error{% elif 'warning' in message.tags %}warning{% elif 'success' in message.tags %}success{% else %}info{% endif %}" role="alert">
+                    <div class="toast-icon-badge">
+                        {% if 'delete' in message.tags %}🗑️
+                        {% elif 'error' in message.tags %}⚠️
+                        {% elif 'warning' in message.tags %}⚡
+                        {% elif 'success' in message.tags %}✓
+                        {% else %}ℹ️{% endif %}
+                    </div>
+                    <div class="toast-content-col">
+                        <span class="toast-header-tag">
+                            {% if 'delete' in message.tags %}DELETED FROM STORE
+                            {% elif 'error' in message.tags %}ERROR
+                            {% elif 'warning' in message.tags %}ATTENTION
+                            {% elif 'success' in message.tags %}SUCCESS
+                            {% else %}NOTIFICATION{% endif %}
+                        </span>
+                        <p class="toast-text-msg">{{ message }}</p>
+                    </div>
+                    <button type="button" class="toast-close-btn" onclick="dismissToast(this.closest('.toast-card'))" aria-label="Close notification">×</button>
+                    <div class="toast-timer-bar"></div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- Page Content Container -->
+    <main class="site-main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="site-footer">
+        <div class="footer-top">
+            <div class="footer-col brand-col">
+                <a class="brand" href="{% url 'home' %}">
+                    <span class="brand-mark">★</span>
+                    <span class="brand-text">STAR<span class="brand-accent">SPORTS</span></span>
+                </a>
+                <p class="footer-tagline">
+                    The premier destination for authentic matchday sports jerseys. Engineered for players, crafted for loyal supporters across the globe.
+                </p>
+                <div class="trust-pills">
+                    <span>✓ 100% Authentic</span>
+                    <span>✓ Secure Checkout</span>
+                    <span>✓ Fast Dispatch</span>
+                </div>
+            </div>
+
+            <div class="footer-col">
+                <h4>Sports Catalogue</h4>
+                <ul class="footer-links">
+                    {% for cat in nav_categories %}
+                        <li><a href="{% url 'category' cat.slug %}">{{ cat.name }} Jerseys</a></li>
+                    {% endfor %}
+                    <li><a href="{% url 'catalogue' %}">All Collections</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Customer Care</h4>
+                <ul class="footer-links">
+                    <li><a href="{% url 'order_list' %}">Track My Order</a></li>
+                    <li><a href="{% url 'cart' %}">View Shopping Cart</a></li>
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'profile' %}">Account Settings</a></li>
+                    {% else %}
+                        <li><a href="{% url 'login' %}">Sign In</a></li>
+                        <li><a href="{% url 'register' %}">Create Account</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Store Admin</h4>
+                <ul class="footer-links">
+                    {% if is_store_staff %}
+                        <li><a href="{% url 'staff_dashboard' %}">Admin Dashboard</a></li>
+                        <li><a href="{% url 'manage_orders' %}">Manage Orders</a></li>
+                        <li><a href="{% url 'staff_jerseys' %}">Catalogue Manager</a></li>
+                        <li><a href="{% url 'staff_stock' %}">Stock Matrix</a></li>
+                    {% else %}
+                        <li><a href="{% url 'login' %}?next=/staff/">Admin Login</a></li>
+                    {% endif %}
+                    <li><a href="/admin/">Django Admin</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <span>© 2026 Star Sports Inc. All Rights Reserved.</span>
+            <span>Official Licensed Sports Merchandise</span>
+            <span>Powered by Django ORM & Relational Architecture</span>
+        </div>
+    </footer>
+
+    <!-- Toast Notification Engine -->
+    <script>
+    function dismissToast(toastEl) {
+        if (!toastEl || toastEl.classList.contains('dismissing')) return;
+        toastEl.classList.add('dismissing');
+        setTimeout(() => {
+            toastEl.remove();
+        }, 320);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const toasts = document.querySelectorAll('.toast-card');
+        toasts.forEach(toast => {
+            const timeout = setTimeout(() => {
+                dismissToast(toast);
+            }, 4500);
+
+            // Pause timer on mouse hover
+            toast.addEventListener('mouseenter', () => {
+                clearTimeout(timeout);
+                const bar = toast.querySelector('.toast-timer-bar');
+                if (bar) bar.style.animationPlayState = 'paused';
+            });
+            toast.addEventListener('mouseleave', () => {
+                const bar = toast.querySelector('.toast-timer-bar');
+                if (bar) bar.style.animationPlayState = 'running';
+                setTimeout(() => dismissToast(toast), 2200);
+            });
+        });
+    });
+
+    // Programmatic toast utility
+    window.showToast = function(message, type = 'success', headerTitle = '') {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+
+        const icons = {
+            delete: '🗑️',
+            error: '⚠️',
+            warning: '⚡',
+            success: '✓',
+            info: 'ℹ️'
+        };
+        const titles = {
+            delete: 'DELETED FROM STORE',
+            error: 'ERROR',
+            warning: 'ATTENTION',
+            success: 'SUCCESS',
+            info: 'NOTIFICATION'
+        };
+
+        const toast = document.createElement('div');
+        toast.className = `toast-card toast-${type}`;
+        toast.setAttribute('role', 'alert');
+        toast.innerHTML = `
+            <div class="toast-icon-badge">${icons[type] || 'ℹ️'}</div>
+            <div class="toast-content-col">
+                <span class="toast-header-tag">${headerTitle || titles[type] || 'NOTICE'}</span>
+                <p class="toast-text-msg">${message}</p>
+            </div>
+            <button type="button" class="toast-close-btn" onclick="dismissToast(this.closest('.toast-card'))" aria-label="Close notification">×</button>
+            <div class="toast-timer-bar"></div>
+        `;
+
+        container.appendChild(toast);
+        const timeout = setTimeout(() => dismissToast(toast), 4500);
+
+        toast.addEventListener('mouseenter', () => {
+            clearTimeout(timeout);
+            const bar = toast.querySelector('.toast-timer-bar');
+            if (bar) bar.style.animationPlayState = 'paused';
+        });
+        toast.addEventListener('mouseleave', () => {
+            const bar = toast.querySelector('.toast-timer-bar');
+            if (bar) bar.style.animationPlayState = 'running';
+            setTimeout(() => dismissToast(toast), 2200);
+        });
+    };
+    </script>
+</body>
+</html>

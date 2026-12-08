@@ -1,0 +1,68 @@
+{% extends 'store/admin/base_admin.html' %}
+{% block title %}Payment Records | Star Sports Admin{% endblock %}
+{% block staff_title %}Payment Transaction Records{% endblock %}
+
+{% block staff_content %}
+<div class="staff-card-panel">
+    <div class="staff-filter-toolbar">
+        <div class="order-status-tabs">
+            <a href="{% url 'staff_payments' %}" class="order-tab-link {% if not status_filter %}active{% endif %}">All Payments</a>
+            <a href="{% url 'staff_payments' %}?status=Completed" class="order-tab-link {% if status_filter == 'Completed' %}active{% endif %}">Completed</a>
+            <a href="{% url 'staff_payments' %}?status=Pending" class="order-tab-link {% if status_filter == 'Pending' %}active{% endif %}">Pending</a>
+            <a href="{% url 'staff_payments' %}?status=Failed" class="order-tab-link {% if status_filter == 'Failed' %}active{% endif %}">Failed</a>
+            <a href="{% url 'staff_payments' %}?status=Refunded" class="order-tab-link {% if status_filter == 'Refunded' %}active{% endif %}">Refunded</a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="staff-table">
+            <thead>
+                <tr>
+                    <th>Payment ID</th>
+                    <th>Associated Order</th>
+                    <th>Customer</th>
+                    <th>Amount</th>
+                    <th>Payment Method</th>
+                    <th>Transaction Reference</th>
+                    <th>Status Update</th>
+                    <th>Payment Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in payments %}
+                    <tr>
+                        <td><strong>#{{ payment.pk }}</strong></td>
+                        <td>
+                            <a href="{% url 'order_detail' payment.order.pk %}" class="text-link">
+                                Order #{{ payment.order.order_number|default:payment.order.pk }}
+                            </a>
+                        </td>
+                        <td>{{ payment.order.user.username }}</td>
+                        <td><strong>₹{{ payment.amount|floatformat:2 }}</strong></td>
+                        <td><span class="payment-method-pill">{{ payment.payment_method }}</span></td>
+                        <td><code>{{ payment.transaction_id|default:payment.transaction_reference }}</code></td>
+                        <td>
+                            <form method="post" action="{% url 'staff_payments' %}" class="order-status-update-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="payment_id" value="{{ payment.pk }}">
+                                <select name="payment_status" class="status-select status-select-{{ payment.payment_status|lower }}">
+                                    <option value="Pending" {% if payment.payment_status == 'Pending' %}selected{% endif %}>Pending</option>
+                                    <option value="Completed" {% if payment.payment_status == 'Completed' %}selected{% endif %}>Completed</option>
+                                    <option value="Failed" {% if payment.payment_status == 'Failed' %}selected{% endif %}>Failed</option>
+                                    <option value="Refunded" {% if payment.payment_status == 'Refunded' %}selected{% endif %}>Refunded</option>
+                                </select>
+                                <button type="submit" class="btn-tiny">Save</button>
+                            </form>
+                        </td>
+                        <td>{{ payment.payment_date|date:'M j, Y · g:i A' }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted">No payment records found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends 'store/admin/base_admin.html' %}
+{% block title %}Admin Dashboard | Star Sports{% endblock %}
+{% block staff_title %}Operations Dashboard{% endblock %}
+
+{% block staff_content %}
+<!-- KPI Metrics Row -->
+<div class="kpi-cards-grid">
+    <div class="kpi-card">
+        <span class="kpi-label">TOTAL REVENUE</span>
+        <div class="kpi-value text-lime">₹{{ total_revenue|floatformat:2 }}</div>
+        <span class="kpi-sub">From settled & active orders</span>
+    </div>
+
+    <div class="kpi-card">
+        <span class="kpi-label">ALL ORDERS</span>
+        <div class="kpi-value">{{ total_orders }}</div>
+        <span class="kpi-sub">Total customer orders placed</span>
+    </div>
+
+    <div class="kpi-card">
+        <span class="kpi-label">PENDING FULFILLMENT</span>
+        <div class="kpi-value text-orange">{{ pending_orders }}</div>
+        <span class="kpi-sub">Orders awaiting processing</span>
+    </div>
+
+    <div class="kpi-card">
+        <span class="kpi-label">ACTIVE JERSEYS</span>
+        <div class="kpi-value">{{ active_jerseys }}</div>
+        <span class="kpi-sub">Across {{ categories_count }} sports categories</span>
+    </div>
+
+    <div class="kpi-card">
+        <span class="kpi-label">LOW STOCK ALERTS</span>
+        <div class="kpi-value text-amber">{{ low_stock_sizes|length }}</div>
+        <span class="kpi-sub">Size variants with ≤ 5 units</span>
+    </div>
+</div>
+
+<!-- Quick Action Shortcuts -->
+<div class="staff-quick-actions">
+    <a href="{% url 'staff_jersey_add' %}" class="btn btn-primary">+ Add New Jersey</a>
+    <a href="{% url 'staff_categories' %}" class="btn btn-secondary">Manage Categories</a>
+    <a href="{% url 'staff_stock' %}" class="btn btn-secondary">Update Stock Quantities</a>
+    <a href="{% url 'manage_orders' %}" class="btn btn-secondary">Review Pending Orders</a>
+</div>
+
+<div class="staff-dashboard-split">
+    <!-- Recent Orders Table -->
+    <div class="staff-card-panel">
+        <div class="panel-header">
+            <h3>Recent Orders</h3>
+            <a href="{% url 'manage_orders' %}" class="view-all-link">View All Orders ↗</a>
+        </div>
+        <div class="table-responsive">
+            <table class="staff-table">
+                <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Total</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                        <tr>
+                            <td><strong>{{ order.order_number|default:order.pk }}</strong></td>
+                            <td>{{ order.user.username }}</td>
+                            <td>{{ order.created_at|date:'M j' }}</td>
+                            <td><span class="status-pill status-{{ order.status|lower }}">{{ order.status }}</span></td>
+                            <td>₹{{ order.total_amount|floatformat:2 }}</td>
+                            <td><a href="{% url 'order_detail' order.pk %}" class="btn-table-action">View</a></td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">No orders recorded yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Low Stock Size Alerts -->
+    <div class="staff-card-panel">
+        <div class="panel-header">
+            <h3>⚠️ Low Stock Alerts</h3>
+            <a href="{% url 'staff_stock' %}" class="view-all-link">Full Stock Matrix ↗</a>
+        </div>
+        <div class="table-responsive">
+            <table class="staff-table">
+                <thead>
+                    <tr>
+                        <th>Jersey</th>
+                        <th>Size</th>
+                        <th>Units</th>
+                        <th>Restock</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ps in low_stock_sizes %}
+                        <tr>
+                            <td>
+                                <strong>{{ ps.jersey.team }}</strong><br>
+                                <small class="text-muted">{{ ps.jersey.name }}</small>
+                            </td>
+                            <td><span class="meta-size-badge">{{ ps.size }}</span></td>
+                            <td><span class="badge-stock badge-low">{{ ps.stock }} left</span></td>
+                            <td>
+                                <form method="post" action="{% url 'staff_stock' %}" class="inline-restock-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="size_id" value="{{ ps.pk }}">
+                                    <input type="number" name="stock" value="{{ ps.stock|add:10 }}" class="input-tiny">
+                                    <button type="submit" class="btn-tiny">+10</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">All sizes have healthy inventory.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

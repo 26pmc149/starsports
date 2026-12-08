@@ -1,0 +1,27 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Welcome | Star Sports</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}?v=3">
+</head>
+<body class="site-body">
+    <main class="guest-landing">
+        <a class="brand" href="{% url 'guest_landing' %}" aria-label="Star Sports">
+            <span class="brand-mark">★</span>
+            <span class="brand-text">STAR<span class="brand-accent">SPORTS</span></span>
+        </a>
+        <h1 class="catalogue-title">Welcome to Star Sports</h1>
+        <p class="catalogue-subtitle">Sign in or create an account to save your favorite jerseys.</p>
+        <div class="guest-landing-actions">
+            <a class="btn btn-primary" href="{% url 'login' %}">Log in</a>
+            <a class="btn btn-secondary" href="{% url 'register' %}">Register</a>
+        </div>
+    </main>
+</body>
+</html>
